@@ -73,6 +73,13 @@ input[type=text]:focus{border-color:var(--brand2);box-shadow:0 0 0 3px rgba(63,1
 .done-card .big{width:64px;height:64px;border-radius:50%;background:var(--okbg);color:var(--ok);font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
 footer{text-align:center;font-size:13px;color:var(--mut);padding:24px 16px 30px}
 @media(max-width:600px){.hero h1{font-size:24px}.hero .in{padding:24px 18px 28px}.stat{min-width:0;flex:1}.brand .s{display:none}}
+.spbtn{display:inline-block;background:var(--brand);color:#fff!important;text-decoration:none;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;margin-right:14px;white-space:nowrap}.spbtn:hover{background:var(--deep)}#who{display:flex;align-items:center}@media(max-width:600px){.spbtn{font-size:12px;padding:6px 10px;margin-right:8px}}
+.sc .foot{flex-wrap:wrap;row-gap:8px}
+.fb{display:flex;gap:6px;margin-left:auto}
+button.sm.ic{padding:6px 9px;display:inline-flex;align-items:center;color:var(--deep)}
+.hin,.hero .in,main{max-width:1120px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -192,7 +199,7 @@ function prog(){ return store.get(progKey(),{}); }
 function setProg(k,v){ const p=prog(); p[k]=v; store.set(progKey(),p); }
 
 function draw(){
-  $('#who').innerHTML=ME?`<b>${esc(ME)}</b><button class="link" id="out">Sign out</button>`:'';
+  $('#who').innerHTML=ME?`<a class="spbtn" href="https://claude.ai/artifact/BUbL84c1Bdzws21ksr9cHU" target="_blank" rel="noopener">← Back to Staff Portal</a><div><b>${esc(ME)}</b><button class="link" id="out">Sign out</button></div>`:'';
   const app=$('#app'); let h=''; $('footer').style.display=ME?'':'none';
   if(!ME){
     h=`<div class="signin"><div class="sbox"><img src="${document.querySelector('header img').src}" alt=""><h1>Welcome to RCR training</h1><p>Enter the 6-digit code on your training slip to begin.</p><input type="text" id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" aria-label="Training code"><div class="err" id="err"></div><button class="pri" id="go">Start training</button><p class="muted" style="margin:16px 0 0">Lost your code? Ask management.</p></div></div>`;
@@ -208,8 +215,8 @@ function draw(){
       const n=PACKS[pk].filter(s=>isDone(stat(pk,s.n))).length, L=PACKS[pk].length;
       h+=`<section class="pack"><div class="ph"><div><h2>${esc(PACK_NAME[pk])} <span class="muted" style="font-size:13px;font-weight:400">${refOf(pk)}</span></h2><div class="sub">${pk==='core'?'For every worker, refreshed each year.':pk==='sil'?'For workers supporting residents in our SIL homes.':'Do the unit for each house you work in, before or on your first shift there, then once a year.'}</div></div><div class="prog">${n===L&&pk!=='house'?`<button class="sm pri" data-cert="pack:${pk}" style="float:right;margin:-4px 0 6px 10px">🎓 My certificate</button>`:""}${n} of ${L} ${pk==='house'?'houses':'complete'}<div class="bar"><i style="width:${Math.round(n/L*100)}%"></i></div></div></div><div class="grid">`;
       PACKS[pk].forEach(s=>{ const x=stat(pk,s.n); const ok=isDone(x);
-        const tag=x.k==='rec'?`<span class="tag ok">✓ Completed ${esc(dmy(x.d))}</span>`:x.k==='sent'?`<span class="tag ok">✓ Sent ${esc(dmy(x.d))}</span>`:x.k==='due'?`<span class="tag bad">Due again (last ${esc(dmy(x.d))})</span>`:x.k==='passed'?`<span class="tag warn">Passed, not sent</span>`:true?`<span class="tag warn">${ND&&ND>todayISO()?'Due '+esc(dmy(ND)):'Due now'}</span>`:'<span class="tag todo">Not started</span>';
-        h+=`<div class="sc"><div class="top"><div class="num ${ok?'done':''}">${ok?'✓':s.n}</div><div><div class="tt">${esc(s.t)}</div><div class="meta">${refOf(pk,s.n)} · ${esc(s.mins||'About 30 minutes')} · ${s.q.length} questions</div></div></div><div class="foot">${tag}${ok?`<button class="sm" data-cert="sess:${pk}:${s.n}" title="Training record" aria-label="Training record">🎓</button>`:''}<button class="sm ${ok?'':'pri'}" data-start="${pk}:${s.n}">${ok?'Review':(x.k==='passed'?'Continue':'Start')} →</button></div></div>`; });
+        const tag=x.k==='rec'?`<span class="tag ok">✓ Done ${esc(dmy(x.d))}</span>`:x.k==='sent'?`<span class="tag ok">✓ Sent ${esc(dmy(x.d))}</span>`:x.k==='due'?`<span class="tag bad">Due again (last ${esc(dmy(x.d))})</span>`:x.k==='passed'?`<span class="tag warn">Passed, not sent</span>`:true?`<span class="tag warn">${ND&&ND>todayISO()?'Due '+esc(dmy(ND)):'Due now'}</span>`:'<span class="tag todo">Not started</span>';
+        h+=`<div class="sc"><div class="top"><div class="num ${ok?'done':''}">${ok?'✓':s.n}</div><div><div class="tt">${esc(s.t)}</div><div class="meta">${refOf(pk,s.n)} · ${esc(s.mins||'About 30 minutes')} · ${s.q.length} questions</div></div></div><div class="foot">${tag}<span class="fb">${ok?`<button class="sm ic" data-cert="sess:${pk}:${s.n}" title="Training record" aria-label="Training record"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 8 21l4-2 4 2-1-7.5"/></svg></button>`:''}<button class="sm ${ok?'':'pri'}" data-start="${pk}:${s.n}">${ok?'Review':(x.k==='passed'?'Continue':'Start')} →</button></span></div></div>`; });
       h+='</div></section>';
     }
     h+=`<p class="muted" style="text-align:center">Completed dates are from your RC Respite training record${ASOF?' as at '+dmy(ASOF):''}. Sessions you send today show as “Sent” until the record is next updated.</p></main>`;
